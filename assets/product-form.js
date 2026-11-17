@@ -396,8 +396,10 @@ class ProductFormComponent extends Component {
       if (item instanceof HTMLElement && item.dataset.sectionId) {
         cartItemComponentsSectionIds.push(item.dataset.sectionId);
       }
-      formData.append('sections', cartItemComponentsSectionIds.join(','));
     });
+    if (cartItemComponentsSectionIds.length > 0) {
+      formData.append('sections', cartItemComponentsSectionIds.join(','));
+    }
 
     const fetchCfg = fetchConfig('javascript', { body: formData });
 
@@ -714,6 +716,14 @@ class ProductFormComponent extends Component {
     const newQuantityInput = /** @type {HTMLInputElement | null} */ (
       event.detail.data.html.querySelector('quantity-selector-component input[ref="quantityInput"]')
     );
+    const newQuantityComponent = event.detail.data.html.querySelector('quantity-selector-component');
+    if (newQuantityComponent && quantitySelector) {
+      if (newQuantityComponent.dataset.maxInventory) {
+        quantitySelector.dataset.maxInventory = newQuantityComponent.dataset.maxInventory;
+      } else {
+        delete quantitySelector.dataset.maxInventory;
+      }
+    }
 
     if (quantitySelector?.updateConstraints && newQuantityInput) {
       quantitySelector.updateConstraints(newQuantityInput.min, newQuantityInput.max || null, newQuantityInput.step);
@@ -756,6 +766,7 @@ class ProductFormComponent extends Component {
       const morphTargets = [
         ['.quantity-label', quantityLabel, quantitySelector],
         ['.quantity-rules', quantityRules, this.refs.productFormButtons],
+        ['.cart-quantity-stock-indicator', quantitySelectorWrapper?.querySelector('.cart-quantity-stock-indicator'), quantitySelectorWrapper],
         ['price-per-item', pricePerItem, quantitySelectorWrapper],
       ];
 

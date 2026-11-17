@@ -6925,14 +6925,14 @@ html body .cart-recommendations .cart-recommendations__nav:hover svg {
   flex: 1 !important;
 }
 
-/* Dim quantity + price when error is visible */
+/* Keep quantity controls operational even if error is visible */
 .cart-drawer .cart-items__table-row:has(.cart-items__error:not(.hidden)) .cart-items__quantity {
-  opacity: 0.4 !important;
-  pointer-events: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 .cart-drawer .cart-items__table-row:has(.cart-items__error:not(.hidden)) .cart-items__price {
-  opacity: 0.4 !important;
+  opacity: 0.8 !important;
 }
 
 /* Line Item Total Price */

@@ -807,6 +807,7 @@ details[open] [data-accordion-content],
                         window.hulkappsWishlist.baseURL = '/apps/advanced-wishlist/api';
                         window.hulkappsWishlist.hasAppBlockSupport = '1';
                         </script>
+                        
                         <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -939,5 +940,7 @@ document.querySelectorAll('.accordion-group__sub-label').forEach(label => {
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+  
+    {% render 'razorpay-magic-checkout' %}
   </body>
 </html>

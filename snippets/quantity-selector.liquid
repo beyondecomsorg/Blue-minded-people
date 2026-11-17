@@ -28,6 +28,38 @@
   else
     assign min_quantity = variant.quantity_rule.min | default: 1
   endif
+
+  # Determine actual available inventory limit
+  assign inventory_managed = false
+  if variant.inventory_management != blank and variant.inventory_management != 'none'
+    assign inventory_managed = true
+  endif
+
+  assign allows_overselling = false
+  if variant.inventory_policy == 'continue' or inventory_managed == false
+    assign allows_overselling = true
+  endif
+
+  assign max_inventory = nil
+  if allows_overselling == false
+    assign max_inventory = variant.inventory_quantity
+  endif
+
+  if variant.quantity_rule.max != blank
+    if max_inventory != nil
+      if variant.quantity_rule.max < max_inventory
+        assign max_inventory = variant.quantity_rule.max
+      endif
+    else
+      assign max_inventory = variant.quantity_rule.max
+    endif
+  endif
+
+  assign current_val = in_cart_quantity | default: variant.quantity_rule.min | default: 1
+  assign is_at_max = false
+  if max_inventory != nil and current_val >= max_inventory
+    assign is_at_max = true
+  endif
 %}
 
 <div
@@ -37,6 +69,12 @@
   <{{ component_name }}
     class="quantity-selector{% if class %} {{ class }}{% endif %}"
     data-variant-id="{{ variant.id }}"
+    {% if max_inventory != nil %}
+      data-max-inventory="{{ max_inventory }}"
+      data-inventory-quantity="{{ variant.inventory_quantity }}"
+      data-inventory-policy="{{ variant.inventory_policy }}"
+      data-inventory-management="{{ variant.inventory_management }}"
+    {% endif %}
     {% if line_index == null %}
       {{- block.shopify_attributes -}}
       ref="quantitySelector"
@@ -62,7 +100,7 @@
     <input
       type="number"
       name="{% if line_index %}updates[]{% else %}quantity{% endif %}"
-      value="{{ in_cart_quantity | default: variant.quantity_rule.min | default: 1 }}"
+      value="{{ current_val }}"
       data-cart-quantity="{{ cart | item_count_for_variant: variant.id }}"
       min="{{ min_quantity }}"
       data-min="{{ variant.quantity_rule.min | default: 1 }}"
@@ -74,7 +112,9 @@
       {% if line_index %}
         data-cart-line="{{ line_index | plus: 1 }}"
       {% endif %}
-      {% if variant.quantity_rule.max %}
+      {% if max_inventory != nil %}
+        max="{{ max_inventory }}"
+      {% elsif variant.quantity_rule.max %}
         max="{{ variant.quantity_rule.max }}"
       {% endif %}
       step="{{ variant.quantity_rule.increment | default: 1 }}"
@@ -88,7 +128,7 @@
       name="plus"
       on:click="/increaseQuantity"
       ref="plusButton"
-      {% if can_update_quantity == false %}
+      {% if can_update_quantity == false or is_at_max %}
         disabled
       {% endif %}
     >
@@ -98,6 +138,27 @@
       </span>
     </button>
   </{{ component_name }}>
+
+  <div
+    class="cart-quantity-stock-indicator{% if is_at_max %} is-visible{% endif %}"
+    ref="stockIndicator"
+    role="status"
+    aria-live="polite"
+    {% unless is_at_max %}style="display: none;"{% endunless %}
+  >
+    <span class="stock-indicator__icon" aria-hidden="true">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+    </span>
+    <span class="stock-indicator__text" ref="stockIndicatorText">
+      {%- if is_at_max -%}
+        Only {{ max_inventory }} available
+      {%- endif -%}
+    </span>
+  </div>
 
   {%- if line_index == null -%}
     {%- liquid
@@ -166,13 +227,80 @@
 {% stylesheet %}
   .quantity-selector-wrapper {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    flex-direction: column;
     gap: calc(var(--gap-sm) / 2);
 
     @media screen and (min-width: 750px) {
       gap: var(--gap-sm);
     }
+  }
+
+  .cart-quantity-stock-indicator {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #92400E;
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 4px;
+    padding: 2.5px 6.5px;
+    width: fit-content;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+  }
+
+  .cart-quantity-stock-indicator.is-visible {
+    display: inline-flex;
+  }
+
+  .cart-quantity-stock-indicator .stock-indicator__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    color: #D97706;
+  }
+
+  .cart-quantity-stock-indicator .stock-indicator__icon svg {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+  }
+
+  .cart-quantity-stock-indicator .stock-indicator__text {
+    font-size: 11px;
+    font-weight: 500;
+    color: #92400E;
+    white-space: nowrap;
+  }
+
+  .cart-quantity-stock-indicator.is-attempted {
+    background-color: #FEF3C7;
+    border-color: #F59E0B;
+    animation: stock-indicator-pulse 0.4s ease;
+  }
+
+  .cart-quantity-stock-indicator.is-attempted .stock-indicator__text {
+    color: #78350F;
+    font-weight: 600;
+  }
+
+  @keyframes stock-indicator-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  .quantity-selector button.quantity-plus:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
   }
 
   .price-per-item {

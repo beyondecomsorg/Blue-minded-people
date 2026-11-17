@@ -18,21 +18,7 @@
           "type": "_announcement",
           "name": "t:names.announcement",
           "settings": {
-            "text": "<strong>&nbsp;200 OFF </strong>on first Purchase Use Code: <strong>FIRST200&nbsp;</strong>",
-            "link": "shopify://collections/all",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "weight": "",
-            "letter_spacing": "normal",
-            "case": "none"
-          },
-          "blocks": {}
-        },
-        "announcement_bQATDQ": {
-          "type": "_announcement",
-          "name": "t:names.announcement",
-          "settings": {
-            "text": "<strong>&nbsp;Buy 2</strong> & Get <strong>Extra 5%</strong> Off Use Code: <strong>EXTRA5</strong>",
+            "text": "<strong>₹200 OFF</strong> on All Orders Use Code: <strong>FIRST200</strong>",
             "link": "shopify://collections/all",
             "font": "var(--font-body--family)",
             "font_size": "1rem",
@@ -46,7 +32,48 @@
           "type": "_announcement",
           "name": "t:names.announcement",
           "settings": {
-            "text": "<strong>Buy 3</strong> & Get <strong>Extra 10% </strong>Off Use Code: <strong>EXTRA10</strong>",
+            "text": "<strong>Buy 3</strong> & Get <strong>Extra 10% OFF</strong> Use Code: <strong>EXTRA10</strong>",
+            "link": "shopify://collections/all",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_bQATDQ": {
+          "type": "_announcement",
+          "name": "t:names.announcement",
+          "settings": {
+            "text": "<strong>Buy 2</strong> & Get <strong>Extra 5% OFF</strong> Use Code: <strong>EXTRA5</strong>",
+            "link": "shopify://collections/all",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_BemRCx": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Free Shipping On All Orders",
+            "link": "shopify://collections/all",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none"
+          },
+          "blocks": {}
+        },
+        "announcement_jixYVn": {
+          "type": "_announcement",
+          "name": "t:names.announcement",
+          "settings": {
+            "text": "7 Days Easy Return",
             "link": "shopify://collections/all",
             "font": "var(--font-body--family)",
             "font_size": "1rem",
@@ -70,24 +97,11 @@
           },
           "blocks": {}
         },
-        "announcement_jixYVn": {
+        "announcement_cod": {
           "type": "_announcement",
           "name": "t:names.announcement",
           "settings": {
-            "text": "7 days easy return",
-            "link": "shopify://collections/all",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "weight": "",
-            "letter_spacing": "normal",
-            "case": "none"
-          },
-          "blocks": {}
-        },
-        "announcement_BemRCx": {
-          "type": "_announcement",
-          "settings": {
-            "text": "Free Shipping On All Orders",
+            "text": "<strong>Cash on Delivery (COD) Available</strong>",
             "link": "shopify://collections/all",
             "font": "var(--font-body--family)",
             "font_size": "1rem",
@@ -102,9 +116,10 @@
         "announcement_67MUxj",
         "announcement_bQATDQ",
         "announcement_ecdBkD",
-        "announcement_8dDarL",
+        "announcement_cod",
+        "announcement_BemRCx",
         "announcement_jixYVn",
-        "announcement_BemRCx"
+        "announcement_8dDarL"
       ],
       "name": "t:names.announcement_bar",
       "settings": {

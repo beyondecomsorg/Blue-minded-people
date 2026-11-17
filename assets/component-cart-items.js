@@ -227,13 +227,47 @@ class CartItemsComponent extends Component {
 
     quantityInput.value = quantityInput.defaultValue;
 
+    const errorMsg =
+      typeof parsedResponseText.errors === 'string'
+        ? parsedResponseText.errors
+        : Array.isArray(parsedResponseText.errors)
+        ? parsedResponseText.errors.join(' ')
+        : JSON.stringify(parsedResponseText.errors || '');
+
+    // Check if error is related to inventory availability
+    const isAvailabilityError = /availability|available|inventory|stock|all \d+ were added/i.test(errorMsg);
+
     const cartItemError = this.refs[`cartItemError-${line}`];
     const cartItemErrorContainer = this.refs[`cartItemErrorContainer-${line}`];
+
+    if (isAvailabilityError) {
+      // Do NOT show the large red error box
+      if (cartItemErrorContainer instanceof HTMLElement) {
+        cartItemErrorContainer.classList.add('hidden');
+      }
+      if (cartItemError instanceof HTMLElement) {
+        cartItemError.textContent = '';
+      }
+
+      // Update quantity selector limits to current available quantity
+      const currentVal = parseInt(quantityInput.value, 10) || 1;
+      quantityInput.max = currentVal.toString();
+      if (quantitySelector) {
+        quantitySelector.dataset.maxInventory = currentVal.toString();
+        if (typeof quantitySelector.updateButtonStates === 'function') {
+          quantitySelector.updateButtonStates();
+        }
+        if (typeof quantitySelector.updateStockIndicator === 'function') {
+          quantitySelector.updateStockIndicator(true, true);
+        }
+      }
+      return;
+    }
 
     if (!(cartItemError instanceof HTMLElement)) throw new Error('Cart item error not found');
     if (!(cartItemErrorContainer instanceof HTMLElement)) throw new Error('Cart item error container not found');
 
-    cartItemError.textContent = parsedResponseText.errors;
+    cartItemError.textContent = errorMsg;
     cartItemErrorContainer.classList.remove('hidden');
   };
 
@@ -251,7 +285,7 @@ class CartItemsComponent extends Component {
 
     const cartItemsHtml = event.detail.data.sections?.[this.sectionId];
     if (cartItemsHtml) {
-      morphSection(this.sectionId, cartItemsHtml);
+      morphSection(this.sectionId, cartItemsHtml, { mode: this.isDrawer ? 'hydration' : 'full' });
 
       // Update button states for all cart quantity selectors after morph
       this.#updateCartQuantitySelectorButtonStates();

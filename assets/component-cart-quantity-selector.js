@@ -1,4 +1,5 @@
 import { QuantitySelectorComponent } from '@theme/component-quantity-selector';
+import { parseIntOrDefault } from '@theme/utilities';
 
 /**
  * A custom element that allows the user to select a quantity in the cart.
@@ -15,7 +16,11 @@ class CartQuantitySelectorComponent extends QuantitySelectorComponent {
    */
   getEffectiveMax() {
     const { max } = this.getCurrentValues();
-    return max; // Cart uses absolute max, not max minus cart quantity
+    if (max !== null) return max;
+    if (this.dataset.maxInventory) {
+      return parseIntOrDefault(this.dataset.maxInventory, null);
+    }
+    return null;
   }
 
   /**
@@ -28,8 +33,15 @@ class CartQuantitySelectorComponent extends QuantitySelectorComponent {
     const effectiveMax = this.getEffectiveMax();
 
     // Cart buttons are always dynamically managed
-    minusButton.disabled = value <= min;
-    plusButton.disabled = effectiveMax !== null && value >= effectiveMax;
+    if (minusButton) {
+      minusButton.disabled = value <= min;
+    }
+    const isAtMax = effectiveMax !== null && value >= effectiveMax;
+    if (plusButton) {
+      plusButton.disabled = isAtMax;
+    }
+
+    this.updateStockIndicator(isAtMax, false);
   }
 }
 
