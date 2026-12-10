@@ -1,10 +1,9 @@
 {%- doc -%}
   Renders the tiered rewards offer section for the cart drawer:
-  - Milestone 1: BUY 1 -> ₹200 OFF (Code: FIRST200)
-  - Milestone 2: BUY 2 -> EXTRA 5% (Code: EXTRA5)
-  - Milestone 3: BUY 3 -> EXTRA 10% (Code: EXTRA10)
+  - Buy 1 -> ₹200 OFF (Code: FIRST200)
+  - Buy 2 -> 5% OFF (Code: BUY2G5)
+  - Buy 3 -> 10% OFF (Code: BUY3G10)
   - Dynamic milestone logic based on total cart item quantity (cart.item_count)
-  - Auto-updates & auto-applies coupon code on cart item changes
 {%- enddoc -%}
 
 {%- liquid
@@ -27,28 +26,6 @@
   endif
 
   assign item_count = cart.item_count | default: 0
-  assign current_section_id = section_id | default: section.id
-
-  # Extract applied discount codes from cart
-  assign applied_discounts = ''
-  for discount in cart.cart_level_discount_applications
-    if discount.title != blank
-      if applied_discounts != ''
-        assign applied_discounts = applied_discounts | append: ','
-      endif
-      assign applied_discounts = applied_discounts | append: discount.title
-    endif
-  endfor
-  for item in cart.items
-    for allocation in item.line_level_discount_allocations
-      if allocation.discount_application.title != blank
-        if applied_discounts != ''
-          assign applied_discounts = applied_discounts | append: ','
-        endif
-        assign applied_discounts = applied_discounts | append: allocation.discount_application.title
-      endif
-    endfor
-  endfor
 
   # Milestone labels & icons
   assign tier1_label = settings.cart_progress_bar_tier1_label
@@ -67,9 +44,9 @@
   endif
   assign tier2_sublabel = settings.cart_progress_bar_tier2_sublabel
   if tier2_sublabel == blank
-    assign tier2_sublabel = 'EXTRA 5%'
+    assign tier2_sublabel = '+5% OFF'
   endif
-  assign tier2_icon = settings.cart_progress_bar_tier2_icon | default: 'percent'
+  assign tier2_icon = settings.cart_progress_bar_tier2_icon | default: 'tag'
 
   assign tier3_label = settings.cart_progress_bar_tier3_label
   if tier3_label == blank
@@ -77,7 +54,7 @@
   endif
   assign tier3_sublabel = settings.cart_progress_bar_tier3_sublabel
   if tier3_sublabel == blank
-    assign tier3_sublabel = 'EXTRA 10%'
+    assign tier3_sublabel = '+10% OFF'
   endif
   assign tier3_icon = settings.cart_progress_bar_tier3_icon | default: 'percent'
 
@@ -89,17 +66,17 @@
 
   assign msg_tier1 = settings.cart_progress_bar_msg_tier1
   if msg_tier1 == blank
-    assign msg_tier1 = 'ADD 1 MORE TO UNLOCK EXTRA 5% OFF'
+    assign msg_tier1 = 'BUY 1 MORE PRODUCT TO UNLOCK 5% OFF'
   endif
 
   assign msg_tier2 = settings.cart_progress_bar_msg_tier2
   if msg_tier2 == blank
-    assign msg_tier2 = 'ADD 1 MORE TO UNLOCK EXTRA 10% OFF'
+    assign msg_tier2 = 'BUY 1 MORE PRODUCT TO UNLOCK 10% OFF'
   endif
 
   assign msg_completed = settings.cart_progress_bar_completed_msg
   if msg_completed == blank
-    assign msg_completed = '10% OFF UNLOCKED'
+    assign msg_completed = '10% OFF UNLOCKED — CODE: EXTRA10'
   endif
 
   # Determine unlocked milestones (based on total cart item quantity cart.item_count)
@@ -120,7 +97,7 @@
   # Progress bar fill percentage
   assign progress_pct = 0
   if item_count == 1
-    assign progress_pct = 0
+    assign progress_pct = 25
   elsif item_count == 2
     assign progress_pct = 50
   elsif item_count >= 3
@@ -203,8 +180,6 @@
   class="cart-progress-bar-wrapper"
   data-hydration-key="cart-progress-bar"
   data-cart-item-count="{{ item_count }}"
-  data-applied-discounts="{{ applied_discounts | escape }}"
-  data-section-id="{{ current_section_id }}"
   data-msg-empty="{{ msg_empty | escape }}"
   data-msg-tier1="{{ msg_tier1 | escape }}"
   data-msg-tier2="{{ msg_tier2 | escape }}"
@@ -255,30 +230,34 @@
           <span class="cart-progress-bar__target">{{ tier1_sublabel }}</span>
         </div>
 
-        {%- # Milestone 2: Buy 2 -> EXTRA 5% -%}
+        {%- # Milestone 2: Buy 2 -> +5% OFF -%}
         <div class="cart-progress-bar__milestone milestone-2{% if tier2_unlocked %} is-unlocked{% endif %}{% if item_count == 2 %} is-active{% endif %}">
           <div class="cart-progress-bar__circle" title="{{ tier2_label }}" style="{% if tier2_unlocked %}background-color: #0B1F33 !important; border-color: #0B1F33 !important; color: #FFFFFF !important;{% endif %}">
             {%- case tier2_icon -%}
-              {%- when 'tag' -%}
-                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier2_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path><line x1="7" y1="7" x2="7.01" y2="7" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line></svg>
+              {%- when 'truck' -%}
+                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier2_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><rect x="1" y="3" width="15" height="13" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></polygon><circle cx="5.5" cy="18.5" r="2.5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle><circle cx="18.5" cy="18.5" r="2.5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle></svg>
               {%- when 'percent' -%}
                 <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier2_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><line x1="19" y1="5" x2="5" y2="19" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line><circle cx="6.5" cy="6.5" r="2.5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle><circle cx="17.5" cy="17.5" r="2.5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle></svg>
+              {%- when 'gift' -%}
+                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier2_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></polyline><rect x="2" y="7" width="20" height="5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></rect><line x1="12" y1="22" x2="12" y2="7" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path></svg>
               {%- else -%}
-                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier2_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><line x1="19" y1="5" x2="5" y2="19" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line><circle cx="6.5" cy="6.5" r="2.5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle><circle cx="17.5" cy="17.5" r="2.5" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle></svg>
+                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier2_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" fill="none" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path><line x1="7" y1="7" x2="7.01" y2="7" stroke="{% if tier2_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier2_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line></svg>
             {%- endcase -%}
           </div>
           <span class="cart-progress-bar__label">{{ tier2_label }}</span>
           <span class="cart-progress-bar__target">{{ tier2_sublabel }}</span>
         </div>
 
-        {%- # Milestone 3: Buy 3 -> EXTRA 10% -%}
+        {%- # Milestone 3: Buy 3 -> +10% OFF -%}
         <div class="cart-progress-bar__milestone milestone-3{% if tier3_unlocked %} is-unlocked{% endif %}{% if item_count >= 3 %} is-active{% endif %}">
           <div class="cart-progress-bar__circle" title="{{ tier3_label }}" style="{% if tier3_unlocked %}background-color: #0B1F33 !important; border-color: #0B1F33 !important; color: #FFFFFF !important;{% endif %}">
             {%- case tier3_icon -%}
+              {%- when 'truck' -%}
+                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier3_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><rect x="1" y="3" width="15" height="13" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 8" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></polygon><circle cx="5.5" cy="18.5" r="2.5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle><circle cx="18.5" cy="18.5" r="2.5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle></svg>
               {%- when 'tag' -%}
                 <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier3_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path><line x1="7" y1="7" x2="7.01" y2="7" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line></svg>
-              {%- when 'percent' -%}
-                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier3_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><line x1="19" y1="5" x2="5" y2="19" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line><circle cx="6.5" cy="6.5" r="2.5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle><circle cx="17.5" cy="17.5" r="2.5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle></svg>
+              {%- when 'gift' -%}
+                <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier3_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><polyline points="20 12 20 22 4 22 4 12" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></polyline><rect x="2" y="7" width="20" height="5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></rect><line x1="12" y1="22" x2="12" y2="7" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important; fill: none !important;{% endif %}"></path></svg>
               {%- else -%}
                 <svg class="cart-progress-bar__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{% if tier3_unlocked %}color: #FFFFFF !important; stroke: #FFFFFF !important; fill: none !important;{% endif %}"><line x1="19" y1="5" x2="5" y2="19" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; color: #FFFFFF !important;{% endif %}"></line><circle cx="6.5" cy="6.5" r="2.5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle><circle cx="17.5" cy="17.5" r="2.5" fill="none" stroke="{% if tier3_unlocked %}#FFFFFF{% else %}currentColor{% endif %}" style="{% if tier3_unlocked %}stroke: #FFFFFF !important; fill: none !important; color: #FFFFFF !important;{% endif %}"></circle></svg>
             {%- endcase -%}
@@ -316,7 +295,7 @@
         </span>
         <div class="cart-progress-bar__coupon-text-wrap">
           <span class="cart-progress-bar__coupon-unlocked-title">
-            Coupon unlocked
+            Coupon unlocked    {% comment %}  : <strong class="cart-progress-bar__coupon-code-text">{{ active_coupon_code }}</strong> {% endcomment %}
           </span>
           <span class="cart-progress-bar__coupon-unlocked-sub">
             <span class="cart-progress-bar__coupon-discount-text">{{ active_coupon_discount }}</span> UNLOCKED
@@ -335,6 +314,10 @@
           title="Copy coupon code"
           aria-label="Copy coupon code"
         >
+          {% comment %} <svg class="cart-progress-bar__copy-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg> {% endcomment %}
           <span class="cart-progress-bar__copy-text" style="color: white !important; padding: 5px;">COPY</span>
         </button>
       </div>
@@ -795,17 +778,6 @@
     color: #FFFFFF !important;
   }
 
-  .cart-progress-bar-wrapper.is-updating {
-    opacity: 0.8;
-    transition: opacity 0.15s ease;
-  }
-
-  body.is-updating-discount #checkout,
-  body.is-updating-discount .cart__checkout-button {
-    pointer-events: none;
-    opacity: 0.7;
-  }
-
   @media screen and (max-width: 380px) {
     .cart-progress-bar__coupon-unlocked-sub {
       display: none;
@@ -825,6 +797,7 @@
     class CartProgressBar extends HTMLElement {
       connectedCallback() {
         this.#bindEvents();
+        // Sync with current data-cart-item-count on mount
         const initialCount = parseInt(this.dataset.cartItemCount, 10);
         if (!isNaN(initialCount)) {
           this.updateState(initialCount);
@@ -863,17 +836,6 @@
               btn.classList.remove('is-copied');
               if (textEl) textEl.textContent = orig;
             }, 2000);
-
-            // If manual discount input is present on cart drawer, populate and reveal it
-            const discountInput = document.querySelector('#cart-discount');
-            if (discountInput) {
-              discountInput.value = code;
-              const details = discountInput.closest('details');
-              if (details && !details.open) {
-                details.open = true;
-              }
-              discountInput.focus();
-            }
           };
 
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -903,7 +865,7 @@
       }
 
       #handleUpdate = (event) => {
-        const cartData = event?.detail?.resource || event?.detail?.cart || event?.detail?.data;
+        const cartData = event?.detail?.data || event?.detail?.cart || event?.detail?.resource;
         if (cartData && typeof cartData.item_count === 'number') {
           this.updateState(cartData.item_count);
         } else if (cartData && typeof cartData.itemCount === 'number') {
@@ -931,7 +893,7 @@
         // Progress line %
         let progressPct = 0;
         if (count === 1) {
-          progressPct = 0;
+          progressPct = 25;
         } else if (count === 2) {
           progressPct = 50;
         } else if (count >= 3) {
@@ -967,7 +929,7 @@
           }
         };
 
-        // Milestone 1 active when count === 1; Milestone 2 active when count === 2; Milestone 3 active when count >= 3
+        // Milestone 1 is active when count === 1; Milestone 2 is active when count === 2; Milestone 3 is active when count >= 3
         updateMilestone('.milestone-1', tier1Unlocked, count === 1);
         updateMilestone('.milestone-2', tier2Unlocked, count === 2);
         updateMilestone('.milestone-3', tier3Unlocked, count >= 3);
@@ -977,11 +939,11 @@
         if (count === 0) {
           msg = this.dataset.msgEmpty || 'ADD 1 PRODUCT TO UNLOCK ₹200 OFF';
         } else if (count === 1) {
-          msg = this.dataset.msgTier1 || 'ADD 1 MORE TO UNLOCK EXTRA 5% OFF';
+          msg = this.dataset.msgTier1 || 'BUY 1 MORE PRODUCT TO UNLOCK 5% OFF';
         } else if (count === 2) {
-          msg = this.dataset.msgTier2 || 'ADD 1 MORE TO UNLOCK EXTRA 10% OFF';
+          msg = this.dataset.msgTier2 || 'BUY 1 MORE PRODUCT TO UNLOCK 10% OFF';
         } else {
-          msg = this.dataset.msgCompleted || '10% OFF UNLOCKED';
+          msg = this.dataset.msgCompleted || '10% OFF UNLOCKED — CODE: EXTRA10';
         }
 
         const msgEl = this.querySelector('.cart-progress-bar__message');
@@ -1005,8 +967,8 @@
               discount = '5% OFF';
             }
 
-            const titleEl = couponCard.querySelector('.cart-progress-bar__coupon-unlocked-title');
-            if (titleEl) titleEl.textContent = 'Coupon unlocked';
+            const codeText = couponCard.querySelector('.cart-progress-bar__coupon-code-text');
+            if (codeText) codeText.textContent = code;
 
             const discountText = couponCard.querySelector('.cart-progress-bar__coupon-discount-text');
             if (discountText) discountText.textContent = discount;

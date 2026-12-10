@@ -31,17 +31,14 @@ export class QuantitySelectorComponent extends Component {
     // Capture server-disabled state on first load
     const { minusButton, plusButton } = this.refs;
 
-    if (minusButton?.disabled) {
+    if (minusButton.disabled) {
       this.serverDisabledMinus = true;
     }
-    const effectiveMax = this.getEffectiveMax();
-    const { value } = this.getCurrentValues();
-    if (plusButton?.disabled && (effectiveMax === null || value < effectiveMax)) {
+    if (plusButton.disabled) {
       this.serverDisabledPlus = true;
     }
 
     this.initialized = true;
-    this.bindStockListeners();
     this.updateButtonStates();
   }
 
@@ -168,99 +165,12 @@ export class QuantitySelectorComponent extends Component {
     const effectiveMax = this.getEffectiveMax();
 
     // Only manage buttons that weren't server-disabled
-    if (!this.serverDisabledMinus && minusButton) {
+    if (!this.serverDisabledMinus) {
       minusButton.disabled = value <= min;
     }
 
-    const isAtMax = effectiveMax !== null && value >= effectiveMax;
-    if (!this.serverDisabledPlus && plusButton) {
-      plusButton.disabled = isAtMax;
-    }
-
-    this.updateStockIndicator(isAtMax, false);
-  }
-
-  /**
-   * Binds click and input listeners for stock availability handling
-   */
-  bindStockListeners() {
-    this.addEventListener('click', (event) => {
-      const plusBtn = this.refs.plusButton;
-      if (!plusBtn) return;
-      const rect = plusBtn.getBoundingClientRect();
-      const inPlusArea =
-        event.clientX >= rect.left - 6 &&
-        event.clientX <= rect.right + 6 &&
-        event.clientY >= rect.top - 6 &&
-        event.clientY <= rect.bottom + 6;
-
-      if (inPlusArea || event.target.closest('.quantity-plus, [name="plus"]')) {
-        const { value } = this.getCurrentValues();
-        const effectiveMax = this.getEffectiveMax();
-        if (effectiveMax !== null && value >= effectiveMax) {
-          event.preventDefault();
-          event.stopPropagation();
-          this.updateStockIndicator(true, true);
-        }
-      }
-    });
-
-    const { quantityInput } = this.refs;
-    if (quantityInput) {
-      quantityInput.addEventListener('input', () => {
-        const { value } = this.getCurrentValues();
-        const effectiveMax = this.getEffectiveMax();
-        if (effectiveMax !== null && value >= effectiveMax) {
-          if (value > effectiveMax) {
-            quantityInput.value = effectiveMax.toString();
-            this.updateStockIndicator(true, true);
-          } else {
-            this.updateStockIndicator(true, false);
-          }
-        } else {
-          this.updateStockIndicator(false, false);
-        }
-      });
-    }
-  }
-
-  /**
-   * Updates the subtle inline stock indicator under the quantity selector
-   * @param {boolean} isAtMax - Whether current value equals or exceeds available stock
-   * @param {boolean} [isAttempt=false] - Whether user attempted to click plus / exceed stock
-   */
-  updateStockIndicator(isAtMax, isAttempt = false) {
-    const wrapper = this.closest('.quantity-selector-wrapper') || this.parentElement;
-    const indicator = wrapper?.querySelector('.cart-quantity-stock-indicator');
-    if (!indicator) return;
-
-    const effectiveMax = this.getEffectiveMax();
-    if (!isAtMax || effectiveMax === null || effectiveMax <= 0) {
-      indicator.style.display = 'none';
-      indicator.classList.remove('is-visible', 'is-attempted');
-      return;
-    }
-
-    indicator.style.display = 'inline-flex';
-    indicator.classList.add('is-visible');
-
-    const textEl = indicator.querySelector('.stock-indicator__text');
-    if (!textEl) return;
-
-    if (isAttempt) {
-      textEl.textContent = `Only ${effectiveMax} available for this product.`;
-      indicator.classList.add('is-attempted');
-      if (this._attemptTimer) clearTimeout(this._attemptTimer);
-      this._attemptTimer = setTimeout(() => {
-        if (textEl && indicator.classList.contains('is-visible')) {
-          textEl.textContent = `Only ${effectiveMax} available`;
-          indicator.classList.remove('is-attempted');
-        }
-      }, 3000);
-    } else {
-      if (!indicator.classList.contains('is-attempted')) {
-        textEl.textContent = `Only ${effectiveMax} available`;
-      }
+    if (!this.serverDisabledPlus) {
+      plusButton.disabled = effectiveMax !== null && value >= effectiveMax;
     }
   }
 
@@ -272,11 +182,6 @@ export class QuantitySelectorComponent extends Component {
     const { quantityInput } = this.refs;
     const { min, step, value } = this.getCurrentValues();
     const effectiveMax = this.getEffectiveMax();
-
-    if (stepMultiplier > 0 && effectiveMax !== null && value >= effectiveMax) {
-      this.updateStockIndicator(true, true);
-      return;
-    }
 
     const newValue = Math.min(effectiveMax ?? Infinity, Math.max(min, value + step * stepMultiplier));
 
@@ -292,12 +197,6 @@ export class QuantitySelectorComponent extends Component {
   increaseQuantity(event) {
     if (!(event.target instanceof HTMLElement)) return;
     event.preventDefault();
-    const { value } = this.getCurrentValues();
-    const effectiveMax = this.getEffectiveMax();
-    if (effectiveMax !== null && value >= effectiveMax) {
-      this.updateStockIndicator(true, true);
-      return;
-    }
     this.updateQuantity(1);
   }
 

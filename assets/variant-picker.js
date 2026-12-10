@@ -57,10 +57,22 @@ export default class VariantPicker extends Component {
       return Number(num.toFixed(2));
     };
 
+    const normalizeUnit = (u, fallback = 'CM') => {
+      const s = String(u || '').trim().toLowerCase();
+      if (!s) return fallback;
+      if (['cm', 'cms', 'cm.', 'centimeter', 'centimeters', 'centimetre', 'centimetres'].includes(s)) {
+        return 'CM';
+      }
+      if (['in', 'inch', 'inches', '"'].includes(s)) {
+        return 'Inches';
+      }
+      return fallback;
+    };
+
     // Determine the source unit
     const shirtScript = this.querySelector('.shirt-size-chart-data');
     const bottomScript = this.querySelector('.bottom-size-chart-data');
-    let sourceUnit = 'Inches'; // default
+    let sourceUnit = 'CM'; // default
 
     if (shirtScript && shirtScript.textContent.trim()) {
       try {
@@ -86,10 +98,29 @@ export default class VariantPicker extends Component {
       }
     }
 
-    let sourceUnitNormalized = 'Inches';
-    if (sourceUnit && (sourceUnit.toLowerCase() === 'cm' || sourceUnit.toLowerCase() === 'centimeters' || sourceUnit.toLowerCase() === 'centimeter')) {
-      sourceUnitNormalized = 'CM';
-    }
+    const detectLikelyCm = (rows, headers = []) => {
+      if (!Array.isArray(rows) || rows.length === 0) return false;
+      for (const row of rows) {
+        let label = '';
+        let vals = [];
+        if (Array.isArray(row)) {
+          label = String(row[0] || '').toLowerCase();
+          vals = row.slice(1);
+        } else if (row && typeof row === 'object') {
+          const keys = headers.length ? headers : Object.keys(row);
+          label = String(row[keys[0]] || '').toLowerCase();
+          vals = keys.slice(1).map(k => row[k]);
+        }
+        const nums = vals.map(v => parseFloat(v)).filter(n => !isNaN(n));
+        if (nums.some(n => n >= 55)) return true;
+        if (/(shoulder|body\s*length|garment\s*length|sleeve|inseam)/.test(label) && nums.some(n => n >= 40)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const sourceUnitNormalized = normalizeUnit(sourceUnit, 'CM');
 
     // --- Dynamic Size Chart Rendering start ---
     const dynamicContainer = dialog.querySelector('.size-chart-dynamic-tables');
@@ -130,10 +161,34 @@ export default class VariantPicker extends Component {
             headers = Object.keys(rows[0]);
           }
         } else {
-          title = data.title || "";
+          title = data.title || data.fit || data.fit_name || data.name || "";
           unit = data.unit || "cm";
-          
-          if (Array.isArray(data.rows)) {
+
+          if (Array.isArray(data.headers) && Array.isArray(data.rows)) {
+            headers = data.headers;
+            rows = data.rows;
+          } else if (Array.isArray(data.sizes) && data.measurements) {
+            headers = ["Measurement", ...data.sizes];
+            if (Array.isArray(data.measurements)) {
+              data.measurements.forEach(m => {
+                const rowValues = m.values && !Array.isArray(m.values) && typeof m.values === 'object'
+                  ? data.sizes.map(s => m.values[s] ?? '')
+                  : Array.isArray(m.values)
+                    ? m.values
+                    : data.sizes.map(s => m[s] ?? '');
+                rows.push([m.name || m.measurement || m.label || "", ...rowValues]);
+              });
+            } else if (typeof data.measurements === 'object') {
+              Object.keys(data.measurements).forEach(mName => {
+                const mVal = data.measurements[mName];
+                if (Array.isArray(mVal)) {
+                  rows.push([mName, ...mVal]);
+                } else if (mVal && typeof mVal === 'object') {
+                  rows.push([mName, ...data.sizes.map(s => mVal[s] ?? '')]);
+                }
+              });
+            }
+          } else if (Array.isArray(data.rows)) {
             if (data.rows.length > 0 && Array.isArray(data.rows[0])) {
               headers = data.headers || [];
               rows = data.rows;
@@ -164,8 +219,8 @@ export default class VariantPicker extends Component {
           }
         }
 
-        let localUnitNormalized = 'Inches';
-        if (unit && (unit.toLowerCase() === 'cm' || unit.toLowerCase() === 'centimeters' || unit.toLowerCase() === 'centimeter')) {
+        let localUnitNormalized = normalizeUnit(unit, 'CM');
+        if (localUnitNormalized === 'Inches' && detectLikelyCm(rows, headers)) {
           localUnitNormalized = 'CM';
         }
 
@@ -248,14 +303,14 @@ export default class VariantPicker extends Component {
 
         if (typeof data === 'object' && !Array.isArray(data)) {
           globalUnit = data.unit || "cm";
-          if (Array.isArray(data.headers) && Array.isArray(data.rows)) {
+          if ((Array.isArray(data.headers) && Array.isArray(data.rows)) || (Array.isArray(data.sizes) && data.measurements)) {
             fits = [data];
           } else if (Array.isArray(data.fits)) {
             fits = data.fits;
           } else {
             // Fallback for previous structure
             Object.keys(data).forEach(key => {
-              if (key !== 'unit' && key !== 'title' && key !== 'headers' && key !== 'rows' && data[key] && typeof data[key] === 'object' && (data[key].rows || data[key].measurements || Array.isArray(data[key]))) {
+              if (key !== 'unit' && key !== 'title' && key !== 'headers' && key !== 'rows' && key !== 'sizes' && key !== 'measurements' && data[key] && typeof data[key] === 'object' && (data[key].rows || data[key].measurements || Array.isArray(data[key]))) {
                 fits.push({
                   title: key,
                   ...data[key]
@@ -289,11 +344,21 @@ export default class VariantPicker extends Component {
             if (fit.measurements) {
               if (Array.isArray(fit.measurements)) {
                 fit.measurements.forEach(m => {
-                  rows.push([m.name || m.measurement || "", ...m.values]);
+                  const rowValues = m.values && !Array.isArray(m.values) && typeof m.values === 'object'
+                    ? fit.sizes.map(s => m.values[s] ?? '')
+                    : Array.isArray(m.values)
+                      ? m.values
+                      : fit.sizes.map(s => m[s] ?? '');
+                  rows.push([m.name || m.measurement || m.label || "", ...rowValues]);
                 });
               } else if (typeof fit.measurements === 'object') {
                 Object.keys(fit.measurements).forEach(mName => {
-                  rows.push([mName, ...fit.measurements[mName]]);
+                  const mVal = fit.measurements[mName];
+                  if (Array.isArray(mVal)) {
+                    rows.push([mName, ...mVal]);
+                  } else if (mVal && typeof mVal === 'object') {
+                    rows.push([mName, ...fit.sizes.map(s => mVal[s] ?? '')]);
+                  }
                 });
               }
             }
@@ -321,8 +386,8 @@ export default class VariantPicker extends Component {
           }
           
           let fitUnit = fit.unit || globalUnit;
-          let localUnitNormalized = 'Inches';
-          if (fitUnit && (fitUnit.toLowerCase() === 'cm' || fitUnit.toLowerCase() === 'centimeters' || fitUnit.toLowerCase() === 'centimeter')) {
+          let localUnitNormalized = normalizeUnit(fitUnit, 'CM');
+          if (localUnitNormalized === 'Inches' && detectLikelyCm(rows, headers)) {
             localUnitNormalized = 'CM';
           }
 
@@ -468,8 +533,10 @@ export default class VariantPicker extends Component {
       };
     });
 
-    // Initialize display with default source unit
-    updateSizeChartUnits(sourceUnitNormalized);
+    // Initialize display with actual rendered source unit (handles mislabeled CM charts)
+    const firstDynamicCell = dialog.querySelector('.size-chart-dynamic-tables .size-val[data-original-unit]');
+    const initialUnit = firstDynamicCell ? firstDynamicCell.getAttribute('data-original-unit') : sourceUnitNormalized;
+    updateSizeChartUnits(initialUnit);
 
     if (this._openModalHandler) {
       trigger.removeEventListener('click', this._openModalHandler);
@@ -676,11 +743,7 @@ export default class VariantPicker extends Component {
         const policy = variantData.inventory_policy;
         const textSpan = statusElement.querySelector('.inventory-status-text');
 
-        if (qty > 0 && qty <= 5) {
-          textSpan.textContent = `🔥 Only ${qty} left in stock - order soon!`;
-          statusElement.style.display = 'flex';
-          statusElement.style.color = 'var(--color-lowstock, #d24646)';
-        } else if (qty <= 0 && policy === 'continue') {
+        if (qty <= 0 && policy === 'continue') {
           textSpan.textContent = 'In stock (backorder available)';
           statusElement.style.display = 'flex';
           statusElement.style.color = '#b87333';

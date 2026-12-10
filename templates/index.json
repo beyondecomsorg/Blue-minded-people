@@ -12,6 +12,41 @@
     "custom_hero_section_eTTVbb": {
       "type": "custom-hero-section",
       "blocks": {
+        "slide_UP7xNT": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/9_Dec_2026_Banner_website.png",
+            "image_focal_point": "center left",
+            "mobile_image": "shopify://shop_images/9_Dec_2026_web_banner_mobile.png",
+            "mobile_image_focal_point": "center center",
+            "video_url_mp4": "",
+            "video_url_webm": "",
+            "enable_split_layout": false,
+            "split_heading": "",
+            "split_description": "",
+            "split_button_text": "",
+            "split_button_link": "",
+            "hide_content": false,
+            "eyebrow": "",
+            "heading": "",
+            "subtext": "",
+            "btn1_label": "",
+            "btn1_link": "shopify://collections/best-sellers",
+            "btn1_new_tab": false,
+            "btn1_custom_bg": "",
+            "btn1_custom_text": "",
+            "btn2_label": "",
+            "btn2_link": "",
+            "btn2_new_tab": false,
+            "btn2_custom_bg": "",
+            "btn2_custom_text": "",
+            "btn3_label": "",
+            "btn3_link": "",
+            "btn3_new_tab": false,
+            "btn3_custom_bg": "",
+            "btn3_custom_text": ""
+          }
+        },
         "slide_B6prei": {
           "type": "slide",
           "settings": {
@@ -224,6 +259,7 @@
         }
       },
       "block_order": [
+        "slide_UP7xNT",
         "slide_B6prei",
         "slide_ad4gJb",
         "slide_RV7Dct",
@@ -363,7 +399,7 @@
       "name": "What's New Today",
       "settings": {
         "eyebrow_text": "What's New Today",
-        "count_text": "58",
+        "count_text": "64",
         "subtext": "Discover what just landed at BLUE MINDED PEOPLE",
         "btn_label": "Shop now",
         "btn_url": "",

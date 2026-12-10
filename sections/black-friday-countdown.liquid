@@ -1,0 +1,201 @@
+<script src="{{ 'black-friday-countdown.js' | asset_url }}" type="module"></script>
+
+<black-friday-countdown class="black-friday-countdown" data-start="{{ section.settings.sale_start | strip | escape }}">
+  <div class="black-friday-countdown__title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 2h-5.2a3 3 0 0 0-2.1.9l-9.8 9.8a3 3 0 0 0 0 4.2l4.2 4.2a3 3 0 0 0 4.2 0l9.8-9.8a3 3 0 0 0 .9-2.1V4a2 2 0 0 0-2-2Z" />
+      <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none" />
+    </svg>
+    <span>Black Friday <span class="black-friday-countdown__accent">Sale</span></span>
+  </div>
+
+  {% if section.settings.offer != blank %}
+    <span class="black-friday-countdown__offer">{{ section.settings.offer | escape }}</span>
+  {% endif %}
+
+  <div class="black-friday-countdown__schedule">
+    <span class="black-friday-countdown__status" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="14" r="8" />
+        <path d="M12 6V2m-2 0h4m4 5 2-2m-8 5v4l2-2" />
+      </svg>
+      <span data-sale-status>Starts in</span>
+    </span>
+
+    <span class="black-friday-countdown__timer" role="timer" aria-live="off" aria-label="Time until the sale starts">
+      {% assign units = 'Days,Hours,Minutes,Seconds' | split: ',' %}
+      {% for unit in units %}
+        <span class="black-friday-countdown__tile">
+          <span data-countdown-value>–</span>
+          <span class="black-friday-countdown__unit" aria-hidden="true">{{ unit | slice: 0 }}</span>
+          <span class="visually-hidden"> {{ unit }}</span>
+        </span>
+      {% endfor %}
+    </span>
+  </div>
+</black-friday-countdown>
+
+{% stylesheet %}
+  .black-friday-countdown {
+    --sale-gap: clamp(24px, 4.4vw, 56px);
+    --sale-accent: var(--color-copper-rivet);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sale-gap);
+    min-height: 69px;
+    padding: 10px 12px;
+    background: var(--color-deep-navy);
+    color: var(--color-off-white);
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .black-friday-countdown__title,
+  .black-friday-countdown__status,
+  .black-friday-countdown__schedule,
+  .black-friday-countdown__timer {
+    display: flex;
+    align-items: center;
+  }
+
+  .black-friday-countdown__title {
+    gap: 14px;
+    font-size: clamp(17px, 2.4vw, 28px);
+    white-space: nowrap;
+  }
+
+  .black-friday-countdown svg {
+    flex: none;
+    width: 1.12em;
+    height: 1.12em;
+    color: var(--sale-accent);
+  }
+
+  .black-friday-countdown__accent {
+    color: var(--sale-accent);
+  }
+
+  .black-friday-countdown__offer {
+    padding: 7px 10px;
+    background: var(--sale-accent);
+    color: var(--color-deep-navy);
+    font-size: clamp(13px, 1.92vw, 22px);
+    text-align: center;
+  }
+
+  .black-friday-countdown__schedule {
+    gap: calc(var(--sale-gap) / 2);
+  }
+
+  .black-friday-countdown__status {
+    gap: 7px;
+    font-size: clamp(14px, 1.75vw, 20px);
+    white-space: nowrap;
+  }
+
+  .black-friday-countdown__timer {
+    gap: 6px;
+    font-size: clamp(17px, 2.4vw, 28px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .black-friday-countdown__tile {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px;
+    min-width: 2.22em;
+    padding: 0.27em 0.18em;
+    background: var(--color-off-white);
+    color: var(--color-deep-navy);
+  }
+
+  .black-friday-countdown__unit {
+    font-size: 0.58em;
+  }
+
+  .black-friday-countdown [hidden] {
+    display: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .black-friday-countdown__offer {
+      position: relative;
+    }
+
+    .black-friday-countdown__offer::before,
+    .black-friday-countdown__offer::after {
+      content: '';
+      position: absolute;
+      inset-block: -6px;
+      width: 1px;
+      background: var(--color-off-white);
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .black-friday-countdown__offer::before {
+      inset-inline-start: calc(var(--sale-gap) / -2);
+    }
+
+    .black-friday-countdown__offer::after {
+      inset-inline-end: calc(var(--sale-gap) / -2);
+    }
+  }
+
+  @media screen and (max-width: 999px) {
+    .black-friday-countdown {
+      --sale-accent: color-mix(in srgb, var(--color-copper-rivet) 94%, var(--color-off-white));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .black-friday-countdown {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .black-friday-countdown__title {
+      gap: 6px;
+      font-size: clamp(14px, 4.35vw, 17px);
+    }
+
+    .black-friday-countdown__offer {
+      padding-inline: 7px;
+      font-size: clamp(11px, 3.33vw, 13px);
+    }
+
+    .black-friday-countdown__schedule {
+      justify-content: center;
+      flex-basis: 100%;
+      gap: 9px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Black Friday countdown",
+  "enabled_on": { "groups": ["header"] },
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "offer",
+      "label": "Offer text",
+      "default": "Up to 30% off"
+    },
+    {
+      "type": "text",
+      "id": "sale_start",
+      "label": "Sale start date and time",
+      "info": "Include the time zone, for example 2026-11-27T00:00:00+05:30 for midnight India time.",
+      "default": "2026-11-27T00:00:00+05:30"
+    }
+  ],
+  "presets": [{ "name": "Black Friday countdown" }]
+}
+{% endschema %}

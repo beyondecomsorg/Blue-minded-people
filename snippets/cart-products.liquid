@@ -608,8 +608,10 @@
       display: flex !important;
     }
 
+    .cart-items__error:not(.hidden):has(.cart-item__error-text:not(:empty)) ~ .cart-items__quantity,
     .cart-items__error:not(.hidden):has(.cart-item__error-text:not(:empty)) ~ .cart-items__price {
-      opacity: 0.8;
+      opacity: 0.4;
+      pointer-events: none;
     }
 
     .cart-item__error {

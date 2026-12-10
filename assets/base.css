@@ -5111,20 +5111,22 @@ shopify-account{
   gap: 8px;
   width: 100% !important;
   white-space: nowrap !important;
-  background-color: white !important;
-  color: #0B1F33 !important;
+  background-color: #0B1F33 !important;
+  color: #FFFFFF !important;
   padding-block: 10px;
-  border-radius: var(--buttons-border-radius, 4px);
+  border-radius: 6px;
   border: 1px solid #0B1F33;
   font-family: var(--font-body) !important;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.25s ease, opacity 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
 }
 
 .product-card__atc-btn:hover {
   background-color: var(--color-copper-rivet, #B87333) !important;
+  border-color: var(--color-copper-rivet, #B87333) !important;
+  color: #FFFFFF !important;
 }
 
 .product-card__atc-btn[disabled],
@@ -5199,29 +5201,39 @@ shopify-account{
 
   .product-card__price-row {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
-    row-gap: 4px !important;
-    column-gap: 6px !important;
+    gap: 4px !important;
     font-size: 13px !important;
+    white-space: nowrap !important;
   }
 
   .product-card__price {
-    width: 100% !important;
-    font-size: 14px !important;
+    width: auto !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
     white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .product-card__compare-price {
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .product-card__discount {
-    font-size: 9px !important;
-    padding: 1px 4px !important;
+    font-size: 8.5px !important;
+    font-weight: 600 !important;
+    padding: 2px 5px !important;
+    border: none !important;
+    border-radius: 4px !important;
+    background-color: #FFF0E5 !important;
+    color: #8C4A1C !important;
     white-space: nowrap !important;
     display: inline-block !important;
+    flex-shrink: 0 !important;
+    line-height: 1.2 !important;
   }
 
   .product-card--premium .product-card__quick-add {
@@ -5232,9 +5244,17 @@ shopify-account{
     font-size: 13px;
   }
 
-  .product-card__atc-btn {
+  .product-card__atc-btn:not([disabled]):not(.product-card__atc-btn--coming-soon):not(.product-card__atc-btn--sold-out) {
+    background-color: #0B1F33 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #0B1F33 !important;
+    border-radius: 6px !important;
     padding-block: 8px;
     font-size: 12px;
+  }
+
+  .product-card__atc-btn:not([disabled]):not(.product-card__atc-btn--coming-soon):not(.product-card__atc-btn--sold-out) .product-card__atc-icon {
+    stroke: #FFFFFF !important;
   }
 }
 
@@ -6925,14 +6945,14 @@ html body .cart-recommendations .cart-recommendations__nav:hover svg {
   flex: 1 !important;
 }
 
-/* Keep quantity controls operational even if error is visible */
+/* Dim quantity + price when error is visible */
 .cart-drawer .cart-items__table-row:has(.cart-items__error:not(.hidden)) .cart-items__quantity {
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  opacity: 0.4 !important;
+  pointer-events: none !important;
 }
 
 .cart-drawer .cart-items__table-row:has(.cart-items__error:not(.hidden)) .cart-items__price {
-  opacity: 0.8 !important;
+  opacity: 0.4 !important;
 }
 
 /* Line Item Total Price */
@@ -7261,4 +7281,4 @@ html body .cart-progress-bar__milestone.is-unlocked .cart-progress-bar__icon * {
   stroke: #FFFFFF !important;
   fill: none !important;
   stroke-width: 2.2px !important;
-}
+}
