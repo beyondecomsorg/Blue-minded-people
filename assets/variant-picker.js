@@ -492,13 +492,11 @@ export default class VariantPicker extends Component {
               if (origUnit.toLowerCase() === targetUnit.toLowerCase()) {
                 td.textContent = formatMeasurement(origVal);
               } else {
-                let converted;
                 if (origUnit.toLowerCase() === 'inches' || origUnit.toLowerCase() === 'inch' || origUnit.toLowerCase() === 'in') {
-                  converted = origVal * 2.54;
+                  td.textContent = formatMeasurement(origVal * 2.54);
                 } else {
-                  converted = origVal / 2.54;
+                  td.textContent = Math.round(origVal / 2.54);
                 }
-                td.textContent = formatMeasurement(converted);
               }
             } else {
               td.textContent = origValStr;
