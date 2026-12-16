@@ -465,11 +465,107 @@ export default class VariantPicker extends Component {
         container.appendChild(unitText);
       };
 
-      if (shirtData) {
-        helper_renderShirtTable(shirtData, dynamicContainer);
+      const fitCmScript = this.querySelector('.fit-size-chart-cm-data');
+      const fitInchScript = this.querySelector('.fit-size-chart-inch-data');
+      let fitCmData = null;
+      let fitInchData = null;
+
+      if (fitCmScript && fitCmScript.textContent.trim()) {
+        try {
+          fitCmData = JSON.parse(fitCmScript.textContent);
+        } catch (e) {
+          console.error('Error parsing fit CM size chart JSON:', e);
+        }
       }
-      if (bottomData) {
-        helper_renderBottomTable(bottomData, dynamicContainer);
+
+      if (fitInchScript && fitInchScript.textContent.trim()) {
+        try {
+          fitInchData = JSON.parse(fitInchScript.textContent);
+        } catch (e) {
+          console.error('Error parsing fit Inches size chart JSON:', e);
+        }
+      }
+
+      if (fitCmData || fitInchData) {
+        const primaryData = fitCmData || fitInchData;
+        const headers = Array.isArray(primaryData.headers) ? primaryData.headers : [];
+        const cmRows = fitCmData && Array.isArray(fitCmData.rows) ? fitCmData.rows : [];
+        const inchRows = fitInchData && Array.isArray(fitInchData.rows) ? fitInchData.rows : [];
+        const rows = cmRows.length ? cmRows : inchRows;
+        const fitTitle = primaryData.title || '';
+
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'size-chart-dynamic-section fit-customizer-section';
+
+        if (fitTitle) {
+          const titleEl = document.createElement('h4');
+          titleEl.className = 'size-chart-fit-title';
+          titleEl.textContent = fitTitle;
+          sectionDiv.appendChild(titleEl);
+        }
+
+        const tableContainer = document.createElement('div');
+        tableContainer.className = 'size-chart-modal__table-container';
+
+        const table = document.createElement('table');
+        table.className = 'size-chart-table';
+
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        headers.forEach(h => {
+          const th = document.createElement('th');
+          th.textContent = h;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        rows.forEach((row, rIdx) => {
+          const tr = document.createElement('tr');
+          const cmRow = cmRows[rIdx] || [];
+          const inchRow = inchRows[rIdx] || [];
+          row.forEach((val, cIdx) => {
+            const td = document.createElement('td');
+            if (cIdx > 0) {
+              td.className = 'size-val';
+              td.dataset.exact = 'true';
+              if (cmRow[cIdx] !== undefined) td.dataset.cm = String(cmRow[cIdx]);
+              if (inchRow[cIdx] !== undefined) td.dataset.inch = String(inchRow[cIdx]);
+              if (cmRow[cIdx] === undefined && inchRow[cIdx] !== undefined) {
+                td.setAttribute('data-original-val', inchRow[cIdx]);
+                td.setAttribute('data-original-unit', 'Inches');
+              } else if (inchRow[cIdx] === undefined && cmRow[cIdx] !== undefined) {
+                td.setAttribute('data-original-val', cmRow[cIdx]);
+                td.setAttribute('data-original-unit', 'CM');
+              }
+            }
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tableContainer.appendChild(table);
+        sectionDiv.appendChild(tableContainer);
+
+        const unitText = document.createElement('p');
+        unitText.className = 'size-chart-unit-text';
+        unitText.style.fontSize = '12px';
+        unitText.style.color = 'var(--color-foreground-secondary, #666)';
+        unitText.style.marginTop = '8px';
+        unitText.style.marginBottom = '0';
+        unitText.textContent = '';
+        sectionDiv.appendChild(unitText);
+
+        dynamicContainer.appendChild(sectionDiv);
+      } else {
+        if (shirtData) {
+          helper_renderShirtTable(shirtData, dynamicContainer);
+        }
+        if (bottomData) {
+          helper_renderBottomTable(bottomData, dynamicContainer);
+        }
       }
     }
     // --- Dynamic Size Chart Rendering end ---
@@ -479,9 +575,13 @@ export default class VariantPicker extends Component {
       cells.forEach(td => {
         if (td.dataset.inch || td.dataset.cm) {
           if (targetUnit.toLowerCase() === 'inches') {
-            if (td.dataset.inch !== undefined) td.textContent = formatMeasurement(td.dataset.inch);
+            if (td.dataset.inch !== undefined) {
+              td.textContent = td.dataset.exact === 'true' ? td.dataset.inch : formatMeasurement(td.dataset.inch);
+            }
           } else {
-            if (td.dataset.cm !== undefined) td.textContent = formatMeasurement(td.dataset.cm);
+            if (td.dataset.cm !== undefined) {
+              td.textContent = td.dataset.exact === 'true' ? td.dataset.cm : formatMeasurement(td.dataset.cm);
+            }
           }
         } else {
           const origValStr = td.getAttribute('data-original-val');
@@ -531,9 +631,13 @@ export default class VariantPicker extends Component {
       };
     });
 
-    // Initialize display with actual rendered source unit (handles mislabeled CM charts)
+    // Initialize display with actual rendered source unit (Theme Customizer default or metafield unit)
+    const customizerDefaultUnit = dynamicContainer?.dataset?.defaultUnit;
+    const hasCustomizerChart = Boolean(dialog.querySelector('.fit-customizer-section'));
     const firstDynamicCell = dialog.querySelector('.size-chart-dynamic-tables .size-val[data-original-unit]');
-    const initialUnit = firstDynamicCell ? firstDynamicCell.getAttribute('data-original-unit') : sourceUnitNormalized;
+    const initialUnit = hasCustomizerChart
+      ? (customizerDefaultUnit || 'CM')
+      : (firstDynamicCell ? firstDynamicCell.getAttribute('data-original-unit') : sourceUnitNormalized);
     updateSizeChartUnits(initialUnit);
 
     if (this._openModalHandler) {

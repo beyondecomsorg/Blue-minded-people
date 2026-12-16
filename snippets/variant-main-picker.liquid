@@ -9,10 +9,76 @@
 
 {% assign block_settings = block.settings %}
 
-{%- assign has_any_size_chart = false -%}
-{%- if product_resource.metafields.custom.shirt_size_chart.value != blank or product_resource.metafields.custom.bottom_size_chart.value != blank or product_resource.metafields.custom.size_chart.value != blank -%}
-  {%- assign has_any_size_chart = true -%}
-{%- endif -%}
+{%- liquid
+  assign matched_fit_cm_json = blank
+  assign matched_fit_inch_json = blank
+  assign matched_fit_name = blank
+  assign matched_fit_len = 0
+
+  if settings.size_chart_enable
+    assign norm_title = product_resource.title | downcase
+    assign norm_title = norm_title | replace: '-', ' ' | replace: '/', ' ' | replace: '_', ' ' | replace: '|', ' ' | replace: ',', ' ' | replace: '.', ' ' | replace: "'", ' '
+    assign norm_title = norm_title | split: ' ' | join: ' '
+    assign padded_title = ' ' | append: norm_title | append: ' '
+
+    for i in (1..9)
+      assign en_key = 'size_chart_fit_' | append: i | append: '_enable'
+      assign name_key = 'size_chart_fit_' | append: i | append: '_name'
+      assign cm_key = 'size_chart_fit_' | append: i | append: '_cm'
+      assign inch_key = 'size_chart_fit_' | append: i | append: '_inch'
+
+      assign fit_enabled = settings[en_key]
+      assign fit_raw_name = settings[name_key]
+
+      if fit_enabled and fit_raw_name != blank
+        assign fit_aliases = fit_raw_name | split: '/'
+        for alias in fit_aliases
+          assign norm_alias = alias | downcase | replace: '-', ' ' | replace: '_', ' ' | replace: '|', ' ' | replace: ',', ' ' | replace: '.', ' ' | replace: "'", ' '
+          assign norm_alias = norm_alias | split: ' ' | join: ' '
+          if norm_alias != blank
+            assign padded_alias = ' ' | append: norm_alias | append: ' '
+            if padded_title contains padded_alias
+              assign alias_len = norm_alias.size
+              if alias_len > matched_fit_len
+                assign matched_fit_len = alias_len
+                assign matched_fit_name = fit_raw_name
+                assign matched_fit_cm_json = settings[cm_key]
+                assign matched_fit_inch_json = settings[inch_key]
+              endif
+            endif
+          endif
+        endfor
+
+        assign norm_full = fit_raw_name | downcase | replace: '-', ' ' | replace: '/', ' ' | replace: '_', ' ' | replace: '|', ' ' | replace: ',', ' ' | replace: '.', ' ' | replace: "'", ' '
+        assign norm_full = norm_full | split: ' ' | join: ' '
+        if norm_full != blank
+          assign padded_full = ' ' | append: norm_full | append: ' '
+          if padded_title contains padded_full
+            assign full_len = norm_full.size
+            if full_len > matched_fit_len
+              assign matched_fit_len = full_len
+              assign matched_fit_name = fit_raw_name
+              assign matched_fit_cm_json = settings[cm_key]
+              assign matched_fit_inch_json = settings[inch_key]
+            endif
+          endif
+        endif
+      endif
+    endfor
+  endif
+
+  assign has_customizer_fit_chart = false
+  if matched_fit_cm_json != blank or matched_fit_inch_json != blank
+    assign has_customizer_fit_chart = true
+  endif
+
+  assign has_any_size_chart = false
+  if has_customizer_fit_chart
+    assign has_any_size_chart = true
+  elsif product_resource.metafields.custom.shirt_size_chart.value != blank or product_resource.metafields.custom.bottom_size_chart.value != blank or product_resource.metafields.custom.size_chart.value != blank
+    assign has_any_size_chart = true
+  endif
+-%}
 
 {% unless product_resource.has_only_default_variant %}
   {% liquid
@@ -377,6 +443,21 @@
               </button>
             </div>
             <div class="size-chart-modal__body">
+              {%- if has_customizer_fit_chart -%}
+                <div class="size-chart-modal__tabs" role="tablist" aria-label="Select measurement unit">
+                  <button type="button" class="size-chart-unit-btn{% if settings.size_chart_default_unit == 'Inches' %} active{% endif %}" data-unit="Inches" role="tab" aria-selected="{% if settings.size_chart_default_unit == 'Inches' %}true{% else %}false{% endif %}">Inches</button>
+                  <button type="button" class="size-chart-unit-btn{% if settings.size_chart_default_unit != 'Inches' %} active{% endif %}" data-unit="CM" role="tab" aria-selected="{% if settings.size_chart_default_unit != 'Inches' %}true{% else %}false{% endif %}">CM</button>
+                </div>
+                <script class="fit-size-chart-cm-data" type="application/json">
+                  {{ matched_fit_cm_json | default: 'null' }}
+                </script>
+                <script class="fit-size-chart-inch-data" type="application/json">
+                  {{ matched_fit_inch_json | default: 'null' }}
+                </script>
+                <div class="size-chart-dynamic-tables" data-default-unit="{{ settings.size_chart_default_unit | default: 'CM' }}">
+                  <!-- JS will dynamically populate tables here -->
+                </div>
+              {%- else -%}
               {%- assign shirt_size_chart_val = product_resource.metafields.custom.shirt_size_chart.value -%}
               {%- assign bottom_size_chart_val = product_resource.metafields.custom.bottom_size_chart.value -%}
 
@@ -468,6 +549,7 @@
                     </table>
                   {%- endif -%}
                 </div>
+              {%- endif -%}
               {%- endif -%}
             </div>
           </div>
