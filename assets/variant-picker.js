@@ -11,6 +11,30 @@ import { yieldToMainThread, getViewParameterValue, ResizeNotifier } from '@theme
  */
 
 /**
+ * Configurable size recommendation mapping (one size smaller than other brands).
+ * Edit this single object to adjust size-down recommendations across all products.
+ */
+const SIZE_RECOMMENDATION_MAP = {
+  XS: null,
+  S: 'XS',
+  M: 'S',
+  L: 'M',
+  XL: 'L',
+  XXL: 'XL',
+  '2XL': 'XL',
+  '3XL': 'XXL',
+  XXXL: 'XXL',
+  '28': null,
+  '30': '28',
+  '32': '30',
+  '34': '32',
+  '36': '34',
+  '38': '36',
+  '40': '38',
+  '42': '40',
+};
+
+/**
  * A custom element that manages a variant picker.
  *
  * @template {import('@theme/component').Refs} [TRefs=VariantPickerRefs]
@@ -730,6 +754,7 @@ export default class VariantPicker extends Component {
       this.initRadiosAndCheckedIndices();
       this.initSizeChart();
       this.updateInventoryStatus();
+      this.updateSizeRecommendation();
     }, 0);
 
     this.addEventListener('change', this.variantChanged.bind(this));
@@ -761,6 +786,7 @@ export default class VariantPicker extends Component {
     if (!selectedOption) return;
 
     this.updateSelectedOption(event.target);
+    this.updateSizeRecommendation();
     this.dispatchEvent(new VariantSelectedEvent({
       id: selectedOption.dataset.optionValueId ?? '',
     }));
@@ -1155,9 +1181,72 @@ export default class VariantPicker extends Component {
     });
     this.initRadiosAndCheckedIndices();
     this.initSizeChart();
+    this.updateSizeRecommendation();
     this.updateVariantPickerCss();
 
     return newProduct;
+  }
+
+  updateSizeRecommendation() {
+    const banner = this.querySelector('[data-size-rec-banner]');
+    if (!banner) return;
+
+    const textEl = banner.querySelector('[data-size-rec-text]');
+    if (!textEl) return;
+
+    let selectedSize = '';
+    const checkedRadios = this.querySelectorAll('input[type="radio"]:checked');
+    for (const radio of checkedRadios) {
+      if ((radio.name || '').trim().toLowerCase().startsWith('size-')) {
+        selectedSize = radio.value.trim();
+        break;
+      }
+    }
+
+    if (!selectedSize) {
+      const selects = this.querySelectorAll('select.variant-option__select');
+      for (const select of selects) {
+        if ((select.name || '').trim().toLowerCase() === 'options[size]') {
+          selectedSize = select.value.trim();
+          break;
+        }
+      }
+    }
+
+    if (!selectedSize) {
+      selectedSize = (banner.dataset.selectedSize || '').trim();
+    }
+
+    const normalizedKey = selectedSize.toUpperCase();
+    const mappedSize = Object.prototype.hasOwnProperty.call(SIZE_RECOMMENDATION_MAP, normalizedKey)
+      ? SIZE_RECOMMENDATION_MAP[normalizedKey]
+      : null;
+
+    if (!mappedSize) {
+      banner.hidden = true;
+      return;
+    }
+
+    const rawOptions = (banner.dataset.sizeOptions || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const matchedOption = rawOptions.find((opt) => opt.toUpperCase() === mappedSize.toUpperCase());
+    if (rawOptions.length > 0 && !matchedOption) {
+      banner.hidden = true;
+      return;
+    }
+
+    const recommendedSize = matchedOption || mappedSize;
+    const template =
+      banner.dataset.sizeRecTemplate ||
+      'Our sizes run slightly larger than other brands. If you usually wear {{selected_size}} in other brands, we recommend selecting {{recommended_size}} here.';
+
+    textEl.textContent = template
+      .replace(/\{\{\s*selected_size\s*\}\}/g, selectedSize)
+      .replace(/\{\{\s*recommended_size\s*\}\}/g, recommendedSize);
+    banner.hidden = false;
   }
 
   updateVariantPickerCss() {
