@@ -11,28 +11,170 @@ import { yieldToMainThread, getViewParameterValue, ResizeNotifier } from '@theme
  */
 
 /**
- * Configurable size recommendation mapping (one size smaller than other brands).
- * Edit this single object to adjust size-down recommendations across all products.
+ * Variant SKUs that should display the size recommendation message.
+ * Sourced from Sheet1 (157 Regular Fit Shirt SKUs).
  */
-const SIZE_RECOMMENDATION_MAP = {
-  XS: null,
-  S: 'XS',
-  M: 'S',
-  L: 'M',
-  XL: 'L',
-  XXL: 'XL',
-  '2XL': 'XL',
-  '3XL': 'XXL',
-  XXXL: 'XXL',
-  '28': null,
-  '30': '28',
-  '32': '30',
-  '34': '32',
-  '36': '34',
-  '38': '36',
-  '40': '38',
-  '42': '40',
-};
+const SIZE_RECOMMENDATION_SKUS = new Set(
+  [
+    "B2SHSLRG1164-BLK-S",
+    "B2SHSLRG1164-BLK-M",
+    "B2SHSLRG1164-BLK-L",
+    "B2SHSLRG1164-BLK-XL",
+    "B2SHSLRG1164-BLK-XXL",
+    "B2SHCHRG1203-BLK-S",
+    "B2SHCHRG1203-BLK-M",
+    "B2SHCHRG1203-BLK-L",
+    "B2SHCHRG1203-BLK-XL",
+    "B2SHCHRG1203-BLK-XXL",
+    "B2SHCHRG1203-WH-S",
+    "B2SHCHRG1203-WH-M",
+    "B2SHCHRG1203-WH-L",
+    "B2SHCHRG1203-WH-XL",
+    "B2SHCHRG1203-WH-XXL",
+    "B2SHDNRG1110-IND-S",
+    "B2SHDNRG1110-IND-M",
+    "B2SHDNRG1110-IND-L",
+    "B2SHDNRG1110-IND-XL",
+    "B2SHDNRG1110-IND-XXL",
+    "B2SHDNRG1109-OLVGRV-S",
+    "B2SHDNRG1109-OLVGRV-M",
+    "B2SHDNRG1109-OLVGRV-L",
+    "B2SHDNRG1109-OLVGRV-XL",
+    "B2SHDNRG1109-OLVGRV-XXL",
+    "B2SHCHRG1124-MIDBSB-S",
+    "B2SHCHRG1124-MIDBSB-M",
+    "B2SHCHRG1124-MIDBSB-L",
+    "B2SHCHRG1124-MIDBSB-XL",
+    "B2SHCHRG1124-MIDBSB-XXL",
+    "B2SHCHRG1122-RDSLGR-S",
+    "B2SHCHRG1122-RDSLGR-M",
+    "B2SHCHRG1122-RDSLGR-L",
+    "B2SHCHRG1122-RDSLGR-XL",
+    "B2SHCHRG1122-RDSLGR-XXL",
+    "B2SHCHRG1188-RED-S",
+    "B2SHCHRG1188-RED-M",
+    "B2SHCHRG1188-RED-L",
+    "B2SHCHRG1188-RED-XL",
+    "B2SHCHRG1188-RED-XXL",
+    "B2SHSLRG1111-WH-S",
+    "B2SHSLRG1111-WH-M",
+    "B2SHSLRG1111-WH-L",
+    "B2SHSLRG1111-WH-XL",
+    "B2SHSLRG1111-WH-XXL",
+    "B2SHSTRG1183-GRYBK-S",
+    "B2SHSTRG1183-GRYBK-M",
+    "B2SHSTRG1183-GRYBK-L",
+    "B2SHSTRG1183-GRYBK-XL",
+    "B2SHSTRG1183-GRYBK-XXL",
+    "B2SHSTRG1183-FDGRN-S",
+    "B2SHSTRG1183-FDGRN-M",
+    "B2SHSTRG1183-FDGRN-L",
+    "B2SHSTRG1183-FDGRN-XL",
+    "B2SHSTRG1183-FDGRN-XXL",
+    "B2SHSTRG1178-LTGRY-S",
+    "B2SHSTRG1178-LTGRY-M",
+    "B2SHSTRG1178-LTGRY-L",
+    "B2SHSTRG1178-LTGRY-XL",
+    "B2SHSTRG1178-LTGRY-XXL",
+    "B2SHSLRG1164-CREAM-S",
+    "B2SHSLRG1164-CREAM-M",
+    "B2SHSLRG1164-CREAM-L",
+    "B2SHSLRG1164-CREAM-XL",
+    "B2SHSLRG1164-CREAM-XXL",
+    "B2SHPRRG1153-GRYCHBR-S",
+    "B2SHPRRG1153-GRYCHBR-M",
+    "B2SHPRRG1153-GRYCHBR-L",
+    "B2SHPRRG1153-GRYCHBR-XL",
+    "B2SHPRRG1153-GRYCHBR-XXL",
+    "B2SHPRRG1149-OCNFM-S",
+    "B2SHPRRG1149-OCNFM-M",
+    "B2SHPRRG1149-OCNFM-L",
+    "B2SHPRRG1149-OCNFM-XL",
+    "B2SHPRRG1149-OCNFM-XXL",
+    "B2SHPRRG1147-BKWHT-S",
+    "B2SHPRRG1147-BKWHT-M",
+    "B2SHPRRG1147-BKWHT-L",
+    "B2SHPRRG1147-BKWHT-XL",
+    "B2SHPRRG1147-BKWHT-XXL",
+    "B2SHSTRG1133WHTMLTIPRNTSTRPS",
+    "B2SHSTRG1133WHTMLTIPRNTSTRPM",
+    "B2SHSTRG1133WHTMLTPRNTSTRPL",
+    "B2SHSTRG1133WHTMLTPRNTSTRPXL",
+    "B2SHSTRG1133WHTMLTPRNSTRPXXL",
+    "B2SHSTRG1133WHTMLTPRNSTRP3XL",
+    "B2SHSTRG1130BLACKS",
+    "B2SHSTRG1130BLACKM",
+    "B2SHSTRG1130BLACKL",
+    "B2SHSTRG1130BLACKXL",
+    "B2SHSTRG1130BLACKXXL",
+    "B2SHSTRG1130BLACK3XL",
+    "B2SHSTRG1130OFF-WHITES",
+    "B2SHSTRG1130OFF-WHITEM",
+    "B2SHSTRG1130OFF-WHITEL",
+    "B2SHSTRG1130OFF-WHITEXL",
+    "B2SHSTRG1130OFF-WHITEXXL",
+    "B2SHSTRG1130-OFFWHT-3XL",
+    "B2SHSLRG1119ROSETANS",
+    "B2SHSLRG1119ROSETANM",
+    "B2SHSLRG1119ROSETANL",
+    "B2SHSLRG1119ROSETANXL",
+    "B2SHSLRG1119ROSETANXXL",
+    "B2SHSLRG1119ROSETAN3XL",
+    "B2SHSLRG1119OLIVEGREENM",
+    "B2SHSLRG1119OLIVEGREENL",
+    "B2SHSLRG1119OLIVEGREENXL",
+    "B2SHSLRG1119OLIVEGREENXXL",
+    "B2SHSLRG1119OLIVEGREEN3XL",
+    "B2SHPRRG1135WHITEEMBROIDERYS",
+    "B2SHPRRG1135WHITEEMBROIDERYM",
+    "B2SHPRRG1135WHITEEMBROIDERYL",
+    "B2SHPRRG1135WHTEMBROIDERYXL",
+    "B2SHPRRG1135WHTEMBROIDERYXXL",
+    "B2SHPRRG1135WHTEMBROIDERY3XL",
+    "B2SHPRRG1116WHITEAOPS",
+    "B2SHPRRG1116WHITEAOPM",
+    "B2SHPRRG1116WHITEAOPL",
+    "B2SHPRRG1116WHITEAOPXL",
+    "B2SHPRRG1116WHITEAOPXXL",
+    "B2SHPRRG1116WHITEAOP3XL",
+    "B2SHPRRG1050OFFWHTMULTIAOPS",
+    "B2SHPRRG1050OFFWHTMULTIAOPM",
+    "B2SHPRRG1050OFFWHTMULTIAOPL",
+    "B2SHPRRG1050OFFWHTMULTIAOPXL",
+    "B2SHPRRG1050OFFWHTMLTIAOPXXL",
+    "B2SHPRRG1050OFFWHTMLTIAOP3XL",
+    "B2SHPRRG1006OFFWHITEPINKAOPS",
+    "B2SHPRRG1006OFFWHITEPINKAOPM",
+    "B2SHPRRG1006OFFWHITEPINKAOPL",
+    "B2SHPRRG1006OFFWHITEPNKAOPXL",
+    "B2SHPRRG1006OFFWHTPNKAOPXXL",
+    "B2SHPRRG1006OFFWHTPNKAOP3XL",
+    "B2SHDNRG1105LIGHTBLUES",
+    "B2SHDNRG1105LIGHTBLUEM",
+    "B2SHDNRG1105LIGHTBLUEL",
+    "B2SHDNRG1105LIGHTBLUEXL",
+    "B2SHDNRG1105LIGHTBLUEXXL",
+    "B2SHDNRG1105LIGHTBLUE3XL",
+    "B2SHCHRG1129ORANGECKSS",
+    "B2SHCHRG1129ORANGECKSM",
+    "B2SHCHRG1129ORANGECKSL",
+    "B2SHCHRG1129ORANGECKSXL",
+    "B2SHCHRG1129ORANGECKSXXL",
+    "B2SHCHRG1129ORANGECKS3XL",
+    "B2SHCHRG1123REDMULTICHECKSS",
+    "B2SHCHRG1123REDMULTICHECKSM",
+    "B2SHCHRG1123REDMULTICHECKSL",
+    "B2SHCHRG1123REDMULTICHECKSXL",
+    "B2SHCHRG1123REDMULTICKSXXL",
+    "B2SHCHRG1123-RDMCKS-3XL",
+    "B2SHCHRG1123GREENMULTIS",
+    "B2SHCHRG1123GREENMULTIM",
+    "B2SHCHRG1123GREENMULTIL",
+    "B2SHCHRG1123GREENMULTIXL",
+    "B2SHCHRG1123GREENMULTIXXL",
+    "B2SHCHRG1123GREENMULTI3XL"
+  ]
+);
 
 /**
  * A custom element that manages a variant picker.
@@ -1194,58 +1336,64 @@ export default class VariantPicker extends Component {
     const textEl = banner.querySelector('[data-size-rec-text]');
     if (!textEl) return;
 
-    let selectedSize = '';
-    const checkedRadios = this.querySelectorAll('input[type="radio"]:checked');
-    for (const radio of checkedRadios) {
-      if ((radio.name || '').trim().toLowerCase().startsWith('size-')) {
-        selectedSize = radio.value.trim();
-        break;
+    let selectedSku = '';
+
+    // 1. Try looking up SKU from current selected option values via [data-variant-sku-map]
+    const skuMapScript = banner.querySelector('[data-variant-sku-map]');
+    if (skuMapScript && skuMapScript.textContent.trim()) {
+      try {
+        const skuMap = JSON.parse(skuMapScript.textContent);
+        const selectedOptions = [];
+        const form = this.querySelector('.variant-picker__form');
+        if (form) {
+          const optionGroups = form.querySelectorAll('fieldset.variant-option, select.variant-option__select, .variant-option__swatch-value[data-testid="variant-option-single-value"]');
+          optionGroups.forEach((group) => {
+            if (group.tagName === 'FIELDSET') {
+              const checked = group.querySelector('input[type="radio"]:checked');
+              if (checked) selectedOptions.push(checked.value.trim());
+            } else if (group.tagName === 'SELECT') {
+              selectedOptions.push(group.value.trim());
+            } else {
+              selectedOptions.push(group.textContent.trim());
+            }
+          });
+        }
+        const optionKey = selectedOptions.join('|||');
+        if (optionKey && Object.prototype.hasOwnProperty.call(skuMap, optionKey)) {
+          selectedSku = skuMap[optionKey] || '';
+        }
+      } catch (e) {
+        console.error('Error parsing variant SKU map:', e);
       }
     }
 
-    if (!selectedSize) {
-      const selects = this.querySelectorAll('select.variant-option__select');
-      for (const select of selects) {
-        if ((select.name || '').trim().toLowerCase() === 'options[size]') {
-          selectedSize = select.value.trim();
-          break;
+    // 2. Fallback to selected variant JSON or data-selected-sku attribute
+    if (!selectedSku) {
+      const variantScript = this.querySelector('.variant-picker__form > script[type="application/json"]');
+      if (variantScript && variantScript.textContent.trim()) {
+        try {
+          const variantObj = JSON.parse(variantScript.textContent);
+          if (variantObj && variantObj.sku) {
+            selectedSku = variantObj.sku;
+          }
+        } catch (e) {
+          // ignore
         }
       }
     }
 
-    if (!selectedSize) {
-      selectedSize = (banner.dataset.selectedSize || '').trim();
+    if (!selectedSku) {
+      selectedSku = banner.dataset.selectedSku || '';
     }
 
-    const normalizedKey = selectedSize.toUpperCase();
-    const mappedSize = Object.prototype.hasOwnProperty.call(SIZE_RECOMMENDATION_MAP, normalizedKey)
-      ? SIZE_RECOMMENDATION_MAP[normalizedKey]
-      : null;
-
-    if (!mappedSize) {
+    const normalizedSku = String(selectedSku).trim().toUpperCase();
+    if (!normalizedSku || !SIZE_RECOMMENDATION_SKUS.has(normalizedSku)) {
       banner.hidden = true;
       return;
     }
 
-    const rawOptions = (banner.dataset.sizeOptions || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const matchedOption = rawOptions.find((opt) => opt.toUpperCase() === mappedSize.toUpperCase());
-    if (rawOptions.length > 0 && !matchedOption) {
-      banner.hidden = true;
-      return;
-    }
-
-    const recommendedSize = matchedOption || mappedSize;
-    const template =
-      banner.dataset.sizeRecTemplate ||
-      'Our sizes run slightly larger than other brands. If you usually wear {{selected_size}} in other brands, we recommend selecting {{recommended_size}} here.';
-
-    textEl.textContent = template
-      .replace(/\{\{\s*selected_size\s*\}\}/g, selectedSize)
-      .replace(/\{\{\s*recommended_size\s*\}\}/g, recommendedSize);
+    const message = banner.dataset.sizeRecTemplate || 'Please Order One Size Smaller';
+    textEl.textContent = message;
     banner.hidden = false;
   }
 

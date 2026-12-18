@@ -73,7 +73,7 @@
   endif
 
   assign size_rec_title = 'Size recommendation'
-  assign size_rec_template = 'Our sizes run slightly larger than other brands. If you usually wear {{selected_size}} in other brands, we recommend selecting {{recommended_size}} here.'
+  assign size_rec_template = 'Please Order One Size Smaller'
 
   assign has_any_size_chart = false
   if has_customizer_fit_chart
@@ -416,10 +416,18 @@
             data-size-rec-template="{{ size_rec_template | escape }}"
             data-size-options="{{ product_option.values | join: ',' | escape }}"
             data-selected-size="{{ product_option.selected_value | escape }}"
+            data-selected-sku="{{ product_resource.selected_or_first_available_variant.sku | escape }}"
             role="status"
             aria-live="polite"
             hidden
           >
+            <script type="application/json" data-variant-sku-map>
+              {
+                {%- for v in product_resource.variants -%}
+                  {{ v.options | join: '|||' | json }}: {{ v.sku | json }}{%- unless forloop.last -%},{%- endunless -%}
+                {%- endfor -%}
+              }
+            </script>
             <span class="size-recommendation-banner__icon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 18h6"></path>
