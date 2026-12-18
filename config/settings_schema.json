@@ -3222,7 +3222,7 @@
         "type": "text",
         "id": "size_chart_fit_3_name",
         "label": "Fit Name (matched in product title)",
-        "default": "PULL PANT"
+        "default": "PULL PANT/PULL UP"
       },
       {
         "type": "textarea",
