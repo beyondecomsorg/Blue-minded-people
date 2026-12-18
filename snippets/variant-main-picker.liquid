@@ -21,7 +21,7 @@
     assign norm_title = norm_title | split: ' ' | join: ' '
     assign padded_title = ' ' | append: norm_title | append: ' '
 
-    for i in (1..9)
+    for i in (1..12)
       assign en_key = 'size_chart_fit_' | append: i | append: '_enable'
       assign name_key = 'size_chart_fit_' | append: i | append: '_name'
       assign cm_key = 'size_chart_fit_' | append: i | append: '_cm'
