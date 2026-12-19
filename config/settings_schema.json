@@ -3166,7 +3166,7 @@
         "type": "text",
         "id": "size_chart_fit_1_name",
         "label": "Fit Name (matched in product title)",
-        "default": "BORRIS SLIM"
+        "default": "BORRIS SLIM/BORIS SLIM"
       },
       {
         "type": "textarea",
@@ -3446,7 +3446,7 @@
         "type": "text",
         "id": "size_chart_fit_11_name",
         "label": "Fit Name (matched in product title)",
-        "default": "TRACK CROPPED SKINNY"
+        "default": "TRACK CROPPED SKINNY/CROPPED SKINNY"
       },
       {
         "type": "textarea",
