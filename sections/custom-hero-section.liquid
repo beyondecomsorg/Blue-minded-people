@@ -87,7 +87,7 @@
   width: 100%;
   font-family: var(--font-body);
   overflow: hidden;
-  background: var(--brand-blue);
+  background: transparent;
   margin-top: 0 !important;
 }
 @media only screen and (min-width:769px){
@@ -98,6 +98,11 @@ margin-top: 30px !important;
 
 .hs-section .splide__track {
   overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+.hs-section .splide__list {
+  align-items: flex-start;
 }
 
 .hs-slide {
@@ -110,6 +115,7 @@ margin-top: 30px !important;
 
 .hs-slide--full-image {
   height: auto;
+  background: transparent;
 }
 
 .hs-slide__bg,
@@ -648,13 +654,14 @@ bottom: -3%;
                     {%- comment -%} ── DESKTOP IMAGE ── {%- endcomment -%}
                     {% if b.image != blank %}
                       {% assign focal_desktop = b.image_focal_point | default: 'top center' %}
+                      {% assign focal_desktop_style = 'object-position: ' | append: focal_desktop | append: ' !important;' %}
                       {{ b.image | image_url: width: 2400 | image_tag:
                         class: 'hs-slide__bg hs-slide__bg--desktop',
                         loading: 'eager',
                         widths: '800,1200,1600,2000,2400',
                         sizes: '100vw',
                         alt: b.image.alt,
-                        style: 'object-position: ' | append: focal_desktop | append: ' !important;'
+                        style: focal_desktop_style
                       }}
                     {% else %}
                       {{ 'lifestyle-1' | placeholder_svg_tag: 'hs-slide__bg hs-slide__bg--desktop placeholder-svg' }}
@@ -663,24 +670,26 @@ bottom: -3%;
                     {%- comment -%} ── MOBILE IMAGE (falls back to desktop if not set) ── {%- endcomment -%}
                     {% if b.mobile_image != blank %}
                       {% assign focal_mobile = b.mobile_image_focal_point | default: 'top center' %}
+                      {% assign focal_mobile_style = 'object-position: ' | append: focal_mobile | append: ' !important;' %}
                       {{ b.mobile_image | image_url: width: 1200 | image_tag:
                         class: 'hs-slide__bg hs-slide__bg--mobile',
                         loading: 'eager',
                         widths: '400,600,800,1000,1200',
                         sizes: '100vw',
                         alt: b.mobile_image.alt,
-                        style: 'object-position: ' | append: focal_mobile | append: ' !important;'
+                        style: focal_mobile_style
                       }}
                     {% else %}
                       {% if b.image != blank %}
                         {% assign focal_desktop = b.image_focal_point | default: 'top center' %}
+                        {% assign focal_desktop_style = 'object-position: ' | append: focal_desktop | append: ' !important;' %}
                         {{ b.image | image_url: width: 1200 | image_tag:
                           class: 'hs-slide__bg hs-slide__bg--mobile',
                           loading: 'eager',
                           widths: '400,600,800,1000,1200',
                           sizes: '100vw',
                           alt: b.image.alt,
-                          style: 'object-position: ' | append: focal_desktop | append: ' !important;'
+                          style: focal_desktop_style
                         }}
                       {% else %}
                         {{ 'lifestyle-1' | placeholder_svg_tag: 'hs-slide__bg hs-slide__bg--mobile placeholder-svg' }}
@@ -742,13 +751,14 @@ bottom: -3%;
                   {%- comment -%} ── DESKTOP IMAGE ── {%- endcomment -%}
                   {% if b.image != blank %}
                     {% assign focal_desktop = b.image_focal_point | default: 'top center' %}
+                    {% assign focal_desktop_style = 'object-position: ' | append: focal_desktop | append: ' !important;' %}
                     {{ b.image | image_url: width: 2400 | image_tag:
                       class: 'hs-slide__bg hs-slide__bg--desktop',
                       loading: 'eager',
                       widths: '800,1200,1600,2000,2400',
                       sizes: '100vw',
                       alt: b.image.alt,
-                      style: 'object-position: ' | append: focal_desktop | append: ' !important;'
+                      style: focal_desktop_style
                     }}
                   {% else %}
                     {{ 'lifestyle-1' | placeholder_svg_tag: 'hs-slide__bg hs-slide__bg--desktop placeholder-svg' }}
@@ -757,13 +767,14 @@ bottom: -3%;
                   {%- comment -%} ── MOBILE IMAGE (falls back to desktop if not set) ── {%- endcomment -%}
                   {% if b.mobile_image != blank %}
                     {% assign focal_mobile = b.mobile_image_focal_point | default: 'top center' %}
+                    {% assign focal_mobile_style = 'object-position: ' | append: focal_mobile | append: ' !important;' %}
                     {{ b.mobile_image | image_url: width: 1200 | image_tag:
                       class: 'hs-slide__bg hs-slide__bg--mobile',
                       loading: 'eager',
                       widths: '400,600,800,1000,1200',
                       sizes: '100vw',
                       alt: b.mobile_image.alt,
-                      style: 'object-position: ' | append: focal_mobile | append: ' !important;'
+                      style: focal_mobile_style
                     }}
                   {% else %}
                     {% comment %}
@@ -772,13 +783,14 @@ bottom: -3%;
                     {% endcomment %}
                     {% if b.image != blank %}
                       {% assign focal_desktop = b.image_focal_point | default: 'top center' %}
+                      {% assign focal_desktop_style = 'object-position: ' | append: focal_desktop | append: ' !important;' %}
                       {{ b.image | image_url: width: 1200 | image_tag:
                         class: 'hs-slide__bg hs-slide__bg--mobile',
                         loading: 'eager',
                         widths: '400,600,800,1000,1200',
                         sizes: '100vw',
                         alt: b.image.alt,
-                        style: 'object-position: ' | append: focal_desktop | append: ' !important;'
+                        style: focal_desktop_style
                       }}
                     {% else %}
                       {{ 'lifestyle-1' | placeholder_svg_tag: 'hs-slide__bg hs-slide__bg--mobile placeholder-svg' }}
@@ -924,10 +936,38 @@ bottom: -3%;
       lazyLoad    : 'nearby',
     });
 
+    var track = el.querySelector('.splide__track');
+    function syncTrackHeight(slideEl) {
+      if (!track || !slideEl) return;
+      var inner = slideEl.querySelector('.hs-slide');
+      if (inner && inner.offsetHeight > 0) {
+        track.style.height = inner.offsetHeight + 'px';
+      }
+    }
+
+    splide.on('mounted', function() {
+      var activeSlide = splide.Components.Slides.getAt(splide.index);
+      if (activeSlide) syncTrackHeight(activeSlide.slide);
+      el.querySelectorAll('img.hs-slide__bg').forEach(function(img) {
+        if (!img.complete) {
+          img.addEventListener('load', function() {
+            var current = splide.Components.Slides.getAt(splide.index);
+            if (current) syncTrackHeight(current.slide);
+          });
+        }
+      });
+    });
+
     splide.mount();
+
+    window.addEventListener('resize', function() {
+      var current = splide.Components.Slides.getAt(splide.index);
+      if (current) syncTrackHeight(current.slide);
+    });
 
     // Pause/resume autoplay when a video slide is active
     splide.on('active', function(slide) {
+      syncTrackHeight(slide.slide);
       var video = slide.slide.querySelector('video');
       if (video) {
         video.play().catch(function(){});
