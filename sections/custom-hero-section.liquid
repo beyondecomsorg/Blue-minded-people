@@ -108,6 +108,10 @@ margin-top: 30px !important;
   background: var(--brand-blue);
 }
 
+.hs-slide--full-image {
+  height: auto;
+}
+
 .hs-slide__bg,
 .hs-slide__video {
   position: absolute;
@@ -116,6 +120,14 @@ margin-top: 30px !important;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.hs-slide--full-image .hs-slide__bg {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 @media only screen and (max-width: 769px){
@@ -331,6 +343,9 @@ display: none !important;
   }
   .hs-slide {
     height: var(--section-height-mobile);
+  }
+  .hs-slide--full-image {
+    height: auto;
   }
   #shopify-section-{{ section.id }} .hs-slide__buttons {
     flex-wrap: wrap !important; 
@@ -681,10 +696,14 @@ bottom: -3%;
 
               </div>
             {% else %}
+              {% assign slide_classes = 'hs-slide' %}
+              {% if has_video == false and b.image != blank %}
+                {% assign slide_classes = slide_classes | append: ' hs-slide--full-image' %}
+              {% endif %}
               {% if b.btn1_link != blank %}
-                <a href="{{ b.btn1_link }}" {% if b.btn1_new_tab %}target="_blank" rel="noopener"{% endif %} class="hs-slide" style="display: block; text-decoration: none; color: inherit;">
+                <a href="{{ b.btn1_link }}" {% if b.btn1_new_tab %}target="_blank" rel="noopener"{% endif %} class="{{ slide_classes }}" style="display: block; text-decoration: none; color: inherit;">
               {% else %}
-                <div class="hs-slide">
+                <div class="{{ slide_classes }}">
               {% endif %}
 
                 {% if has_video %}
