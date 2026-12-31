@@ -14,6 +14,7 @@
       "blocks": {
         "slide_UP7xNT": {
           "type": "slide",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/9_Dec_2026_Banner_website.png",
             "image_focal_point": "center left",
@@ -50,9 +51,9 @@
         "slide_B6prei": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/Bottom_40_Web.png",
+            "image": "shopify://shop_images/31_Dec_Web.png",
             "image_focal_point": "center center",
-            "mobile_image": "shopify://shop_images/Bottom_40_Mobile.png",
+            "mobile_image": "shopify://shop_images/31_Dec_Mob.png",
             "mobile_image_focal_point": "center center",
             "video_url_mp4": "",
             "video_url_webm": "",
@@ -84,6 +85,7 @@
         },
         "slide_ad4gJb": {
           "type": "slide",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/Top_50_Web.png",
             "image_focal_point": "center center",
