@@ -2263,6 +2263,29 @@
     },
     {
       "type": "header",
+      "content": "Coming Soon Badge"
+    },
+    {
+      "type": "checkbox",
+      "id": "coming_soon_enabled",
+      "label": "Show Coming Soon Badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "coming_soon_text",
+      "label": "Coming Soon Badge Text",
+      "default": "Coming Soon"
+    },
+    {
+      "type": "textarea",
+      "id": "coming_soon_items",
+      "label": "Coming Soon Menu Items",
+      "default": "Cargo, Chinos & Pants, Must Have, Shorts, Short, Polos, Sweaters, Sweatshirts",
+      "info": "Comma-separated menu item names (case-insensitive) to show the badge on."
+    },
+    {
+      "type": "header",
       "content": "t:content.logo"
     },
     {
@@ -2752,18 +2775,17 @@
 
 <script>
   (function() {
-    const comingSoonItems = [
-      'cargo',
-      'must have',
-      'shorts',
-      'short',
-      'polos',
-      'chinos & pants'
-      'sweaters',
-      'sweatshirts'
-    ];
+    const comingSoonEnabled = {% if section.settings.coming_soon_enabled == false %}false{% else %}true{% endif %};
+    const comingSoonText = {{ section.settings.coming_soon_text | default: 'Coming Soon' | strip | json }};
+    const comingSoonRaw = {{ section.settings.coming_soon_items | default: 'Cargo, Chinos & Pants, Must Have, Shorts, Short, Polos, Sweaters, Sweatshirts' | json }};
+    const comingSoonItems = comingSoonRaw
+      .split(',')
+      .map(function(item) { return item.trim().toLowerCase(); })
+      .filter(Boolean);
 
     function formatComingSoonBadges() {
+      if (!comingSoonEnabled || !comingSoonText || comingSoonItems.length === 0) return;
+
       const selectors = '.header-nav-link, .header-dropdown-link, .header-grandchild-link, .menu-drawer__link, .menu-drawer__sublink, .mega-menu__link, .menu-list__link-title, .menu-drawer__menu-item-text';
       document.querySelectorAll(selectors).forEach(function(el) {
         if (el.querySelector('.coming-soon-pill')) return;
@@ -2773,7 +2795,11 @@
 
         if (comingSoonItems.includes(cleanText)) {
           const baseTitle = rawText.replace(/\s*\((coming soon|coming-soon)\)/gi, '').trim();
-          el.innerHTML = baseTitle + ' <span class="coming-soon-pill">Coming Soon</span>';
+          el.textContent = baseTitle + ' ';
+          const pill = document.createElement('span');
+          pill.className = 'coming-soon-pill';
+          pill.textContent = comingSoonText;
+          el.appendChild(pill);
         }
       });
     }

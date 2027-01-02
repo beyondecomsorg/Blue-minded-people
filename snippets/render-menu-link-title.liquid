@@ -1,15 +1,29 @@
 {%- comment -%}
-  Renders menu link title with pill badge for specified items:
-  Cargo, Must Have, Shorts, Polos, Jackets, Sweaters, Sweatshirts
+  Renders menu link title with pill badge for items configured in Header settings.
 {%- endcomment -%}
 {%- liquid
   assign raw_title = title | default: ''
   assign display_title = raw_title | replace: '(COMING SOON)', '' | replace: '(Coming Soon)', '' | replace: '(coming soon)', '' | replace: '(Coming soon)', '' | strip
   assign clean_title_down = display_title | downcase
 
+  assign badge_enabled = true
+  if section.settings.coming_soon_enabled == false
+    assign badge_enabled = false
+  endif
+
+  assign badge_text = section.settings.coming_soon_text | default: 'Coming Soon' | strip
+  assign items_raw = section.settings.coming_soon_items | default: 'Cargo, Chinos & Pants, Must Have, Shorts, Short, Polos, Sweaters, Sweatshirts' | downcase
+  assign items_list = items_raw | split: ','
+
   assign has_pill = false
-  if clean_title_down == 'cargo' or clean_title_down == 'chinos & pants' or clean_title_down == 'must have' or clean_title_down == 'shorts' or clean_title_down == 'short' or clean_title_down == 'polos' or clean_title_down == 'sweaters' or clean_title_down == 'sweatshirts'
-    assign has_pill = true
+  if badge_enabled and badge_text != blank
+    for item in items_list
+      assign item_clean = item | strip
+      if item_clean != blank and clean_title_down == item_clean
+        assign has_pill = true
+        break
+      endif
+    endfor
   endif
 -%}
-{{ display_title }}{% if has_pill %} <span class="coming-soon-pill">Coming Soon</span>{% endif %}
+{{ display_title }}{% if has_pill %} <span class="coming-soon-pill">{{ badge_text | escape }}</span>{% endif %}
